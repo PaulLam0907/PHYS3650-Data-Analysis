@@ -1,0 +1,4 @@
+# Packages Required
+astropy
+numpy
+ccdproc
