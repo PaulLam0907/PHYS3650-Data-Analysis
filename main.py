@@ -6,6 +6,13 @@ To create proper image of the target, we need :
 2.) Dark frame       : remove dark current
 3.) Bias frame       : remove bias counts
 
+Procedure to create RGB image :
+1.) Combine Bias Frame --> Master Bias
+2.) Combining ( Individual Dark Frame - Master Bias ) --> Master Dark
+3.) Combining ( Individual Flat Frame - Master Bias - Master Dark (scaled) ) --> Master Flat
+4.) ( Each Color Channel - Master Bias - Master Dark ) / ( Master flat )
+5.) Make RGB Image
+
 ??? Raw flat field - dark
 ??? ( Raw image - dark ) / ( master flat )
 
@@ -212,14 +219,14 @@ def calibrate_color_channel(_frame, _master_bias, _master_dark, _master_flat):
 """
 
 # calibrate each color channel
-red_calibrated = calibrate_color_channel("data/M57_R_30s.fits", "output/M57_R_calibrated.fits", "output/master_bias.fits", "output/master_dark.fits", "output/master_flat_red.fits")
-green_calibrated = calibrate_color_channel("data/M57_G_30s.fits", "output/M57_G_calibrated.fits", "output/master_bias.fits", "output/master_dark.fits", "output/master_flat_green.fits")
-blue_calibrated = calibrate_color_channel("data/M57_B_30s.fits", "output/M57_B_calibrated.fits", "output/master_bias.fits", "output/master_dark.fits", "output/master_flat_blue.fits")
-Ha_calibrated = calibrate_color_channel("data/M57_Ha_30s.fits", "output/M57_Ha_calibrated.fits", "output/master_bias.fits", "output/master_dark.fits", "output/master_flat_Ha.fits")
-# red_calibrated = CCDData.read("output/M57_R_calibrated.fits", unit = "adu")
-# green_calibrated = CCDData.read("output/M57_G_calibrated.fits", unit = "adu")
-# blue_calibrated = CCDData.read("output/M57_B_calibrated.fits", unit = "adu")
-# Ha_calibrated = CCDData.read("output/M57_Ha_calibrated.fits", unit = "adu")
+# red_calibrated = calibrate_color_channel("data/M57_R_30s.fits", "output/M57_R_calibrated.fits", "output/master_bias.fits", "output/master_dark.fits", "output/master_flat_red.fits")
+# green_calibrated = calibrate_color_channel("data/M57_G_30s.fits", "output/M57_G_calibrated.fits", "output/master_bias.fits", "output/master_dark.fits", "output/master_flat_green.fits")
+# blue_calibrated = calibrate_color_channel("data/M57_B_30s.fits", "output/M57_B_calibrated.fits", "output/master_bias.fits", "output/master_dark.fits", "output/master_flat_blue.fits")
+# Ha_calibrated = calibrate_color_channel("data/M57_Ha_30s.fits", "output/M57_Ha_calibrated.fits", "output/master_bias.fits", "output/master_dark.fits", "output/master_flat_Ha.fits")
+red_calibrated = CCDData.read("output/M57_R_calibrated.fits", unit = "adu")
+green_calibrated = CCDData.read("output/M57_G_calibrated.fits", unit = "adu")
+blue_calibrated = CCDData.read("output/M57_B_calibrated.fits", unit = "adu")
+Ha_calibrated = CCDData.read("output/M57_Ha_calibrated.fits", unit = "adu")
 
 # plot calibrated color channel
 # for i in [red_calibrated, green_calibrated, blue_calibrated, Ha_calibrated]:

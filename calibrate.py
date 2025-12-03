@@ -38,7 +38,7 @@ def calibrate_color_channel(frame_fname, output_fname, master_bias_fname, master
             exposure_unit = u.second,
             # scale = True  # scale dark frame by exposure time
     )
-    # result = ccdp.flat_correct(result, master_flat)  # result / master flat
+    result = ccdp.flat_correct(result, master_flat)  # result / master flat
     
     # result = ccdp.ccd_process(
     #         frame,
