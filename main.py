@@ -31,6 +31,36 @@ from dark import make_master_dark
 from flat import make_master_flat
 from calibrate import calibrate_color_channel
 
+########## Path to Source and Output ##########
+src = {
+    "bias": "data/bias_frame/",
+    "dark": "data/dark_frame/",
+    "flat_field": {
+        "red": "data/flatfield_frame/red/",
+        "green": "data/flatfield_frame/green/",
+        "blue": "data/flatfield_frame/blue/",
+        "Ha": "data/flatfield_frame/Ha/"
+    },
+    "red": "data/M57_R_30s.fits",
+    "green": "data/M57_G_30s.fits",
+    "blue": "data/M57_B_30s.fits",
+    "Ha": "data/M57_Ha_30s.fits"
+}
+
+output = {
+    "master_bias": "output/master_bias.fits",
+    "master_dark": "output/master_dark.fits",
+    "master_flat_red": "output/master_flat_red.fits",
+    "master_flat_green": "output/master_flat_green.fits",
+    "master_flat_blue": "output/master_flat_blue.fits",
+    "master_flat_Ha": "output/master_flat_Ha.fits",
+    "red_calibrated": "output/M57_R_calibrated.fits",
+    "green_calibrated": "output/M57_G_calibrated.fits",
+    "blue_calibrated": "output/M57_B_calibrated.fits",
+    "Ha_calibrated": "output/M57_Ha_calibrated.fits",
+}
+###############################################
+
 # 1.) Combine Bias Frame --> Master Bias
 """
 # get bias frame
@@ -47,8 +77,8 @@ master_bias = ccdp.combine(
 # output combined bias
 master_bias.write("output/master_bias.fits", overwrite = True)
 """
-# master_bias = make_master_bias("data/bias_frame/", "output/master_bias.fits")
-master_bias = CCDData.read("output/master_bias.fits", unit = "adu")
+# master_bias = make_master_bias(src["bias"], output["master_bias"])
+master_bias = CCDData.read(output["master_bias"], unit = "adu")
 
 # plot master bias
 # plt.imshow(np.log(fits.open("output/master_bias.fits")[0].data), cmap = "gray")
@@ -81,8 +111,8 @@ master_dark = ccdp.combine(
 # output combined calibrated dark
 master_dark.write("output/master_dark.fits", overwrite = True)
 """
-# master_dark = make_master_dark("data/dark_frame/", "output/master_dark.fits", "output/master_bias.fits")
-master_dark = CCDData.read("output/master_dark.fits", unit = "adu")
+# master_dark = make_master_dark(src["dark"], output["master_dark"], output["master_bias"])
+master_dark = CCDData.read(output["master_dark"], unit = "adu")
 
 # plot master dark
 # plt.imshow(np.log(fits.open("output/master_dark.fits")[0].data), cmap = "gray")
@@ -114,14 +144,14 @@ master_flat = ccdp.combine(
 # output combined calibrated flat
 master_flat.write("output/master_flat.fits", overwrite = True)
 """
-# master_flat_red = make_master_flat("data/flatfield_frame/red/", "output/master_flat_red.fits", "output/master_bias.fits", "output/master_dark.fits")
-# master_flat_green = make_master_flat("data/flatfield_frame/green/", "output/master_flat_green.fits", "output/master_bias.fits", "output/master_dark.fits")
-# master_flat_blue = make_master_flat("data/flatfield_frame/blue/", "output/master_flat_blue.fits", "output/master_bias.fits", "output/master_dark.fits")
-# master_flat_Ha = make_master_flat("data/flatfield_frame/Ha/", "output/master_flat_Ha.fits", "output/master_bias.fits", "output/master_dark.fits")
-master_flat_red = CCDData.read("output/master_flat_red.fits", unit = "adu")
-master_flat_green = CCDData.read("output/master_flat_green.fits", unit = "adu")
-master_flat_blue = CCDData.read("output/master_flat_blue.fits", unit = "adu")
-master_flat_Ha = CCDData.read("output/master_flat_Ha.fits", unit = "adu")
+# master_flat_red = make_master_flat(src["flat_field"]["red"], output["master_flat_red"], output["master_bias"], output["master_dark"])
+# master_flat_green = make_master_flat(src["flat_field"]["green"], output["master_flat_green"], output["master_bias"], output["master_dark"])
+# master_flat_blue = make_master_flat(src["flat_field"]["blue"], output["master_flat_blue"], output["master_bias"], output["master_dark"])
+# master_flat_Ha = make_master_flat(src["flat_field"]["Ha"], output["master_flat_Ha"], output["master_bias"], output["master_dark"])
+master_flat_red = CCDData.read(output["master_flat_red"], unit = "adu")
+master_flat_green = CCDData.read(output["master_flat_green"], unit = "adu")
+master_flat_blue = CCDData.read(output["master_flat_blue"], unit = "adu")
+master_flat_Ha = CCDData.read(output["master_flat_Ha"], unit = "adu")
 
 # plot master flat
 # for i in [master_flat_red, master_flat_green, master_flat_blue, master_flat_Ha]:
@@ -219,18 +249,18 @@ def calibrate_color_channel(_frame, _master_bias, _master_dark, _master_flat):
 """
 
 # calibrate each color channel
-# red_calibrated = calibrate_color_channel("data/M57_R_30s.fits", "output/M57_R_calibrated.fits", "output/master_bias.fits", "output/master_dark.fits", "output/master_flat_red.fits")
-# green_calibrated = calibrate_color_channel("data/M57_G_30s.fits", "output/M57_G_calibrated.fits", "output/master_bias.fits", "output/master_dark.fits", "output/master_flat_green.fits")
-# blue_calibrated = calibrate_color_channel("data/M57_B_30s.fits", "output/M57_B_calibrated.fits", "output/master_bias.fits", "output/master_dark.fits", "output/master_flat_blue.fits")
-# Ha_calibrated = calibrate_color_channel("data/M57_Ha_30s.fits", "output/M57_Ha_calibrated.fits", "output/master_bias.fits", "output/master_dark.fits", "output/master_flat_Ha.fits")
-red_calibrated = CCDData.read("output/M57_R_calibrated.fits", unit = "adu")
-green_calibrated = CCDData.read("output/M57_G_calibrated.fits", unit = "adu")
-blue_calibrated = CCDData.read("output/M57_B_calibrated.fits", unit = "adu")
-Ha_calibrated = CCDData.read("output/M57_Ha_calibrated.fits", unit = "adu")
+# red_calibrated = calibrate_color_channel(src["red"], output["red_calibrated"], output["master_bias"], output["master_dark"], output["master_flat_red"])
+# green_calibrated = calibrate_color_channel(src["green"], output["green_calibrated"], output["master_bias"], output["master_dark"], output["master_flat_green"])
+# blue_calibrated = calibrate_color_channel(src["blue"], output["blue_calibrated"], output["master_bias"], output["master_dark"], output["master_flat_blue"])
+# Ha_calibrated = calibrate_color_channel(src["Ha"], output["Ha_calibrated"], output["master_bias"], output["master_dark"], output["master_flat_Ha"])
+red_calibrated = CCDData.read(output["red_calibrated"], unit = "adu")
+green_calibrated = CCDData.read(output["green_calibrated"], unit = "adu")
+blue_calibrated = CCDData.read(output["blue_calibrated"], unit = "adu")
+Ha_calibrated = CCDData.read(output["Ha_calibrated"], unit = "adu")
 
 # plot calibrated color channel
 # for i in [red_calibrated, green_calibrated, blue_calibrated, Ha_calibrated]:
-#     plt.imshow(i.data)
+#     plt.imshow(np.log(i.data))
 #     plt.show()
 
 # 5.) Make RGB Image
@@ -239,8 +269,8 @@ rgb_calibrated = make_lupton_rgb(
         green_calibrated,
         blue_calibrated,
         Ha_calibrated,
-        stretch = 0.1,  # stretch < Q
-        Q = 10  # ( Q / stretch ) large = darker
+        stretch = 500,  # stretch < Q
+        Q = 8  # ( Q / stretch ) large = darker
 )
 # stretch = 5 : brightness ; Q = 8 : contrast
 

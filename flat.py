@@ -47,7 +47,7 @@ def make_master_flat(dir_, output_fname, master_bias_fname, master_dark_fname):
         
         # scale dark frame = (dark - bias) * ( flat frame exposure time ) / ( dark frame exposure time )
         flat_exptime = flat.meta["exptime"]  # exposure time for individual flat field frame
-        master_dark_exptime = 0.1  # ASSUME exposure time for dark frame
+        master_dark_exptime = 30  # ASSUME exposure time for dark frame
         master_dark_scaled = master_dark * np.ones(master_dark.shape) * flat_exptime / master_dark_exptime  # scale dark frame
         master_dark_scaled = CCDData(master_dark_scaled, unit = master_dark.unit, meta = master_dark.meta)  # convert object to supported type
         

@@ -25,7 +25,7 @@ def calibrate_color_channel(frame_fname, output_fname, master_bias_fname, master
     
     # scale dark frame = (dark - bias) * ( light frame exposure time ) / ( dark frame exposure time )
     frame_exptime = frame.meta["exptime"]  # exposure time for light frame
-    master_dark_exptime = 0.1  # ASSUME exposure time for dark frame
+    master_dark_exptime = 30  # ASSUME exposure time for dark frame
     master_dark_scaled = master_dark * np.ones(master_dark.shape) * frame_exptime / master_dark_exptime  # scale dark frame
     master_dark_scaled = CCDData(master_dark_scaled, unit = master_dark.unit, meta = master_dark.meta)  # convert object to supported type
     
